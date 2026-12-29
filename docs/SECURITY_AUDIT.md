@@ -26,10 +26,11 @@ HTTP clients do not follow redirects; containers run as non-root, Postgres/Redis
 
 ## Scanners
 - bandit (medium and above): clean after removing literal bidi characters from a source file.
-- pip-audit: frontend clean. Backend: one package, see accepted risk.
+- pip-audit: frontend has one accepted risk below. Backend: one package, see accepted risk.
 - Secret scan of tracked files and git history: no keys found.
 
 ## Accepted / residual risks
+- **Pillow 13.0.0 (CVE-2026-137940).** The fix is merged upstream, but Pillow 13.1.0 is not yet published on PyPI. Ignored in CI until the fixed release is available; re-run pip-audit and remove the ignore when upgrading.
 - **filelock 3.32.7** (13 advisories, fixed only in 4.x). `litellm 1.108.2` requires `filelock<4`, so upgrading breaks the
   dependency set. The advisories concern SQLite read/write lock races and soft-lock markers; this app never uses those lock
   types (filelock is used only by model-cost/tokenizer caches inside the container). Re-check when litellm allows 4.x.
