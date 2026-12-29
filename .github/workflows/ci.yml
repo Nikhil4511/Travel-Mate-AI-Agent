@@ -56,7 +56,8 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install bandit pip-audit
       - run: bandit -q -r backend/app -ll
-      - run: pip-audit -r frontend/requirements.txt --no-deps --disable-pip
+      # Pillow 13.0.0 has no published fix for CVE-2026-137940 yet; see docs/SECURITY_AUDIT.md.
+      - run: pip-audit -r frontend/requirements.txt --no-deps --disable-pip --ignore-vuln CVE-2026-137940
       # filelock: accepted risk, see docs/SECURITY_AUDIT.md (litellm pins filelock<4; fixes exist only in 4.x).
       # orjson 3.13.0 (latest release): PYSEC-2026-4403..4406 list no fixed version yet; re-check when a newer orjson ships.
       - run: >
