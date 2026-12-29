@@ -33,7 +33,7 @@ class TravelRequest(Frozen):
     currency: str = Field("INR", pattern=r"^[A-Z]{3}$")
     interests: list[str] = Field(default_factory=list)
     travel_class: str = Field("economy", pattern=r"^(economy|premium_economy|business|first)$")
-    trip_type: str = Field("round_trip", pattern=r"^(round_trip|one_way)$")
+    trip_type: str = Field("round_trip", pattern=r"^(round_trip|one_way|no_flights)$")
 
     @property
     def nights(self) -> int | None:
@@ -83,6 +83,7 @@ class FlightReport(Frozen):
     travellers: int | None = None
     depart_date: date | None = None
     return_date: date | None = None
+    airport_notes: list[str] = Field(default_factory=list)   # why these airports were searched (empty on old plans)
 
 
 class RatedHotel(Frozen):

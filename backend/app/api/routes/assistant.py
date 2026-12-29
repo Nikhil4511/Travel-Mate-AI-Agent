@@ -55,7 +55,7 @@ async def ask(body: AssistantIn, request: Request, background: BackgroundTasks, 
         title=f"{plan.origin} to {plan.destination}", destination_name=plan.destination or "", origin=plan.origin,
         start_date=answer.start, end_date=answer.start + timedelta(days=plan.days - 1), adults=2, currency="INR",
         preferences={**({"travel_class": plan.cabin} if plan.cabin != "economy" else {}),
-                     **({"trip_type": "one_way"} if plan.trip_type == "one_way" else {})}))
+                     **({"trip_type": plan.trip_type} if plan.trip_type in ("one_way", "no_flights") else {})}))
     background.add_task(warm, state.images, state.ddg_images, plan.destination or "")
     run = await PlanningRunner(db, settings).create_run(user_id=ctx.user.id, trip_id=trip.id)
     try:

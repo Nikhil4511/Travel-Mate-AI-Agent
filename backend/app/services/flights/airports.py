@@ -84,3 +84,39 @@ def nearest_airports(lat: float, lon: float, *, limit: int = 3, max_km: float = 
     """Closest airports with an IATA code (offline table), as (code, name, km). Empty when none is within max_km."""
     ranked = sorted(((_km(lat, lon, la, lo), c, n) for c, n, la, lo in _table()))
     return [(c, n, round(d)) for d, c, n in ranked[:limit] if d <= max_km]
+
+
+# Places with no airport of their own, or only a small one: (IATA code, airport name, approximate road km to the place),
+# nearest first. The road distances are rounded figures for orientation, shown as "about". Checking a name here BEFORE
+# geocoding matters: free-text geocoders pick the most famous match, and "Manali" is also a suburb of Chennai.
+NEARBY: dict[str, tuple[tuple[str, str, int], ...]] = {
+    "manali": (("KUU", "Kullu Manali Airport (Bhuntar)", 50), ("IXC", "Chandigarh Airport", 310)),
+    "kullu": (("KUU", "Kullu Manali Airport (Bhuntar)", 10), ("IXC", "Chandigarh Airport", 260)),
+    "kasol": (("KUU", "Kullu Manali Airport (Bhuntar)", 30), ("IXC", "Chandigarh Airport", 270)),
+    "shimla": (("SLV", "Shimla Airport (Jubbarhatti)", 23), ("IXC", "Chandigarh Airport", 115)),
+    "dharamshala": (("DHM", "Kangra Airport (Gaggal)", 13), ("IXC", "Chandigarh Airport", 250)),
+    "mcleod ganj": (("DHM", "Kangra Airport (Gaggal)", 20), ("IXC", "Chandigarh Airport", 255)),
+    "mussoorie": (("DED", "Dehradun Airport (Jolly Grant)", 60),),
+    "rishikesh": (("DED", "Dehradun Airport (Jolly Grant)", 20),),
+    "haridwar": (("DED", "Dehradun Airport (Jolly Grant)", 40),),
+    "nainital": (("PGH", "Pantnagar Airport", 70), ("DEL", "Delhi Airport", 300)),
+    "darjeeling": (("IXB", "Bagdogra Airport", 90),),
+    "kalimpong": (("IXB", "Bagdogra Airport", 80),),
+    "gangtok": (("IXB", "Bagdogra Airport", 125),),
+    "ooty": (("CJB", "Coimbatore Airport", 90),),
+    "munnar": (("COK", "Cochin International Airport", 110),),
+    "alleppey": (("COK", "Cochin International Airport", 55),),
+    "alappuzha": (("COK", "Cochin International Airport", 55),),
+    "wayanad": (("CCJ", "Calicut Airport", 90),),
+    "kodaikanal": (("IXM", "Madurai Airport", 120),),
+    "mount abu": (("UDR", "Udaipur Airport (Maharana Pratap)", 165),),
+    "pushkar": (("KQH", "Kishangarh Airport (Ajmer)", 45), ("JAI", "Jaipur Airport", 150)),
+    "mathura": (("DEL", "Delhi Airport", 150), ("AGR", "Agra Airport", 60)),
+    "vrindavan": (("DEL", "Delhi Airport", 150), ("AGR", "Agra Airport", 65)),
+}
+
+
+def airport_options(place: str) -> list[tuple[str, str, int]]:
+    """Curated nearby airports for a place that has none of its own (empty when the place is not in `NEARBY`)."""
+    first = place.strip().split(",")[0].strip().lower()
+    return list(NEARBY.get(first, ()))

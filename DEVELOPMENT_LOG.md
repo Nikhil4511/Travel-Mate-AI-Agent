@@ -752,3 +752,12 @@ Phase 3 is finished in the sandbox and waits for the owner's review/commit appro
 - Built on that: `backend/app/services/buses.py` (city search + results link, cached, never invents a link), `GET /buses/links`, `frontend/components/buses.py`, a Buses pill on the landing page and a Buses tab on Flights & hotels (links: AbhiBus, redBus, web search). No bus price, time or seat is shown.
 - Tests: 7 backend (fake client) and 3 frontend (AppTest). Backend unit 659 passed, frontend 141 passed, ruff and mypy clean.
 - NOT RUN: any real request to abhibus.com (blocked in the build sandbox), so the city-search response and the link opening the right page are unverified. Live fares/seats are not built: `scripts/abhibus_probe.py` prints the real response format when run on a normal computer.
+
+## Phase 37: wrong airport (Manali -> Chennai), "No flight" option, docs
+
+- **Bug:** a trip Noida -> Manali searched flights Delhi -> Chennai (MAA). Cause: "Manali" was not in the curated airport table, so the planner geocoded it, and the geocoder returned the best-known "Manali", a suburb of Chennai (22 km from MAA). Himachal's Manali is about 40 km (straight line) from Kullu Manali Airport (KUU, Bhuntar).
+- **Fix:** `NEARBY` in `flights/airports.py` (about 24 places without an airport, ordered nearest first, approximate road km, checked BEFORE geocoding). For any other place the geocoded name is now shown ("matched to ..., nearest airport ...") so a wrong match is visible. New `ProviderResult.notes` -> `FlightReport.airport_notes` -> "Why these airports" line on the flight card.
+- **"No flight" option:** `trip_type = "no_flights"` (quick form, custom trip wizard, chat phrases "no flights"). The flight node searches nothing, the budget says flights are not included, Flights tab points to Trains and Buses.
+- **Flight prices:** the cheapest option is chosen, so "high" prices came from the wrong route. Whether SerpApi's price for several travellers is per person or the total is STILL NOT CONFIRMED (the docs I found do not say); run `scripts/flight_price_probe.py` with your key.
+- New docs: `docs/DATA_AND_LOGIN.md`, `docs/AWS_DEPLOY.md` (AWS NOT RUN).
+- Tests: backend `test_airport_choice.py`, `test_no_flights.py`; frontend 2 new. Backend: 907 passed in the full run before the one fix below (the buses route had to be listed as public in `tests/security/test_authorization.py`), then the security folder 28 passed; frontend 143 passed; ruff and mypy clean.

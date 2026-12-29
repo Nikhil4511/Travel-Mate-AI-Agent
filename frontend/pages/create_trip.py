@@ -110,9 +110,9 @@ elif step == 2:
         draft["interests"] = st.multiselect("What do you enjoy?", INTERESTS, default=draft.get("interests", []))
         draft["pace"] = st.select_slider("Pace", ["Relaxed", "Balanced", "Packed"],
                                          value=draft.get("pace", "Balanced"))
-        draft["trip_type"] = st.radio("Flights", ["round_trip", "one_way"], horizontal=True,
-                                      format_func=quick_plan.TRIP_TYPES.get,
-                                      index=["round_trip", "one_way"].index(draft.get("trip_type", "round_trip")))
+        trip_types = list(quick_plan.TRIP_TYPES)
+        draft["trip_type"] = st.radio("Flights", trip_types, horizontal=True, format_func=quick_plan.TRIP_TYPES.get,
+                                      index=trip_types.index(draft.get("trip_type", "round_trip")))
         draft["travel_class"] = st.selectbox("Flight class", list(CABINS), format_func=CABINS.get,
                                              index=list(CABINS).index(draft.get("travel_class", "economy")))
         draft["stay"] = st.selectbox("Where would you like to stay?", STAYS,

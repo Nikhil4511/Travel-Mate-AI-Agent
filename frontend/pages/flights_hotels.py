@@ -23,7 +23,9 @@ tab_f, tab_h, tab_t, tab_b = st.tabs([t("Flights"), t("Hotels"), t("Trains"), t(
 with tab_f:
     flights = P.flight_rows(plan)
     if not flights:
-        st.info("No flights in this plan.")
+        chose = str((plan.get("request") or {}).get("trip_type")) == "no_flights"
+        st.info("You chose no flights for this trip. Use the Trains or Buses tab to travel by land." if chose
+                else "No flights in this plan.")
     else:
         summary = P.flight_summary(plan)
         if summary:

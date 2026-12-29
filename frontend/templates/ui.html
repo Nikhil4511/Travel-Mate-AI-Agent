@@ -76,6 +76,7 @@
 <section class="sk-fsum"><div class="sk-fsum-route">{{ s.route }}</div>
 {% if s.from_place or s.to_place %}<div class="sk-fsum-air"><span><b>Take-off airport</b>{{ s.from_place or "not given" }}</span><span><b>Landing airport</b>{{ s.to_place or "not given" }}</span></div>{% endif %}
 <div class="sk-fsum-chips">{% if s.trip %}<span class="sk-fchip sk-fchip--trip">{{ s.trip }}</span>{% endif %}{% if s.cabin %}<span class="sk-fchip sk-fchip--cabin">{{ s.cabin }}</span>{% endif %}{% if s.travellers %}<span class="sk-fchip sk-fchip--pax">{{ s.travellers }}</span>{% endif %}{% if s.dates %}<span class="sk-fchip">{{ s.dates }}</span>{% endif %}</div>
+{% if s.airport_note %}<p class="sk-fsum-why"><b>Why these airports:</b> {{ s.airport_note }}</p>{% endif %}
 <p>{{ s.scope }}</p></section>
 {%- endmacro %}
 

@@ -19,6 +19,8 @@ Planning a trip means juggling flights, hotels, weather, places and money in a d
 
 ### Travel options
 - **Flights:** round trip or one way, cabin class, travellers, take-off and landing airports (SerpApi / Google Flights).
+- **Flights, with the reason shown:** places with no airport of their own (Manali, Shimla, Munnar and about 20 more) use a curated nearest-airport list (Manali: Kullu Manali Airport at Bhuntar). The flight card says which airports were searched and why. A place that is not listed is matched by a geocoder, and the note shows what it was matched to, so a wrong match is visible.
+- **No flight option:** choose "No flight" when you travel by road, train or bus. Nothing is searched, no flight cost is invented, and the Trains and Buses tabs are there for the journey.
 - **Hotels:** stays for your dates from a provider, with the price shown only when it is real.
 - **Trains:** there is no train search or booking. A **Trains** pill on the landing page and a **Trains tab** on Flights & hotels open the **IRCTC website** directly in a new tab.
 - **Buses:** no fares or seats of our own. A **Buses** pill and a **Buses tab** open AbhiBus results for your route and date (a link built from AbhiBus's published search format), plus redBus and a web search. Live fares and seats are on those sites.
@@ -113,7 +115,7 @@ SERPAPI_API_KEY=...
 
 Without keys the app still runs, with AI and live flight/hotel features off.
 
-Full code map: [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md). Set the default theme with `UI_THEME=india` or `sky`.
+Where data is stored and how sign-in works: [docs/DATA_AND_LOGIN.md](docs/DATA_AND_LOGIN.md). Deploying on AWS: [docs/AWS_DEPLOY.md](docs/AWS_DEPLOY.md). Full code map: [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md). Set the default theme with `UI_THEME=india` or `sky`.
 
 On Windows see `docs/DEVELOPMENT_WINDOWS.md`. To deploy, see `docs/DEPLOYMENT.md` (a server with Docker Compose) or `docs/RAILWAY_DEPLOY.md` (Railway).
 

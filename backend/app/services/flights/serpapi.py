@@ -20,7 +20,7 @@ from app.schemas.provider import Provenance, ProviderCapabilities, ProviderResul
 from app.schemas.travel import FlightOption, FlightQuery
 from app.services.cache import JsonCache
 from app.services.external import ExternalApiClient
-from app.services.flights.airports import nearest_airports, resolve_airport
+from app.services.flights.airports import airport_options, nearest_airports, resolve_airport
 from app.services.geocoding.base import Geocoder
 from app.services.serpapi import SEARCH_URL, check_payload, money
 
@@ -98,21 +98,41 @@ class SerpApiFlightProvider:
         self._client, self._cache, self._key, self._url = client, cache, api_key, url
         self._geocoder = geocoder
 
-    async def _candidates(self, place: str) -> list[str]:
-        """Airport codes to try for a free-text place: the curated table, else the nearest airports by geocoding."""
+    async def _candidates(self, place: str) -> tuple[list[str], str | None]:
+        """Airport codes to try for a free-text place, and a plain-words note saying why (None when obvious).
+
+        Order: the curated table of well-known places without an airport, then the main-city table, then the nearest
+        airports to where a geocoder says the place is. The geocoded name is shown in the note so a wrong match
+        (a different place with the same name) is visible to the traveller instead of silently searched.
+        """
+        options = airport_options(place)
+        if options:
+            names = ", ".join(f"{name} ({code}), about {km} km by road" for code, name, km in options[:2])
+            return [code for code, _, _ in options], (
+                f"{place.split(',')[0].strip()} has no big airport of its own. Nearest: {names}.")
         known = resolve_airport(place)
         if known is not None:
-            return [known]
+            return [known], None
         if self._geocoder is None:
-            return []
+            return [], None
         try:
             geo = await self._geocoder.geocode(place)
         except ProviderError:
-            return []
-        return [code for code, _, _ in nearest_airports(geo.latitude, geo.longitude)] if geo else []
+            return [], None
+        if not geo:
+            return [], None
+        near = nearest_airports(geo.latitude, geo.longitude)
+        if not near:
+            return [], None
+        code, name, km = near[0]
+        return [c for c, _, _ in near], (
+            f"{place.split(',')[0].strip()} was matched to \"{geo.display_name}\". Nearest airport: {name} ({code}), "
+            f"about {km} km in a straight line. If that is not the place you meant, enter an airport code.")
 
     async def search(self, query: FlightQuery) -> ProviderResult[FlightOption]:
-        origins, destinations = await self._candidates(query.origin), await self._candidates(query.destination)
+        (origins, origin_note), (destinations, destination_note) = (await self._candidates(query.origin),
+                                                                      await self._candidates(query.destination))
+        notes = [n for n in (origin_note, destination_note) if n]
         if not origins or not destinations:
             missing = [p for p, c in ((query.origin, origins), (query.destination, destinations)) if not c]
             return ProviderResult[FlightOption](
@@ -129,7 +149,7 @@ class SerpApiFlightProvider:
             if result.items:
                 break
             result = await self._search_pair(query, origin, destination)
-        return result
+        return result.model_copy(update={"notes": notes})
 
     async def _search_pair(self, query: FlightQuery, origin: str, destination: str) -> ProviderResult[FlightOption]:
         key = (f"fl:serpapi:{origin}:{destination}:{query.depart_date}:{query.return_date}:"

@@ -73,7 +73,9 @@ def request_text(trip: Trip) -> str:
         text += f" Interests: {', '.join(interests)}."
     if trip.currency != "INR":
         text += f" Show prices in {trip.currency}."
-    if prefs.get("trip_type") == "one_way":
+    if prefs.get("trip_type") == "no_flights":
+        text += " Flights: not needed."
+    elif prefs.get("trip_type") == "one_way":
         text += " Flight type: one way."
     cabin = prefs.get("travel_class")
     if cabin in ("economy", "premium_economy", "business", "first"):

@@ -21,7 +21,7 @@ CURRENCIES = {
 CABINS = {
     "economy": "Economy", "premium_economy": "Premium economy", "business": "Business class", "first": "First class",
 }
-TRIP_TYPES = {"round_trip": "Round trip", "one_way": "One way"}
+TRIP_TYPES = {"round_trip": "Round trip", "one_way": "One way", "no_flights": "No flight"}
 
 
 def options_row(prefix: str) -> dict[str, object]:
@@ -36,8 +36,8 @@ def options_row(prefix: str) -> dict[str, object]:
 
 def preferences_from(options: dict[str, object]) -> dict[str, str]:
     prefs: dict[str, str] = {}
-    if options.get("trip_type") == "one_way":
-        prefs["trip_type"] = "one_way"
+    if options.get("trip_type") in ("one_way", "no_flights"):
+        prefs["trip_type"] = str(options["trip_type"])
     if options.get("travel_class") not in (None, "economy"):
         prefs["travel_class"] = str(options["travel_class"])
     return prefs

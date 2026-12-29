@@ -151,6 +151,8 @@ class Nodes:
 
     async def flights(self, state: PlanState) -> dict[str, Any]:
         request = self._request(state)
+        if request.trip_type == "no_flights":            # the traveller does not want flights: nothing is searched
+            return {"flights": None, "stages": {"flights": "done"}}
         result, records = await self._call("flights", lambda: run_flight_agent(self.deps.flights, request))
         return self._finish("flights", "flights", result, records)
 

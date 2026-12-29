@@ -176,3 +176,31 @@ def test_buses_pill_on_home_page_asks_for_the_route_then_links(monkeypatch: pyte
 def test_bus_fares_are_never_invented() -> None:
     source = (ROOT / "components" / "buses.py").read_text(encoding="utf-8")
     assert "₹" not in source and "price" not in source.lower().replace("prices", "")
+
+
+def test_flight_summary_tells_why_these_airports_were_searched() -> None:
+    import json
+
+    from services import plan as P
+
+    plan = json.loads((ROOT / "sample_data" / "sample_plan.json").read_text(encoding="utf-8"))
+    plan["flights"]["airport_notes"] = ["Manali has no big airport. Nearest: Kullu Manali Airport (Bhuntar) (KUU)."]
+    summary = P.flight_summary(plan)
+    assert summary and "Bhuntar" in summary["airport_note"]
+    plan["flights"].pop("airport_notes")
+    assert P.flight_summary(plan)["airport_note"] == ""   # plans saved before this existed still open
+
+
+def test_no_flights_trip_points_to_trains_and_buses(monkeypatch: pytest.MonkeyPatch) -> None:
+    import json
+
+    from components import plan_page
+
+    plan = json.loads((ROOT / "sample_data" / "sample_plan.json").read_text(encoding="utf-8"))
+    plan["flights"] = None
+    plan["request"]["trip_type"] = "no_flights"
+    monkeypatch.setattr(plan_page, "load_plan", lambda: plan)
+    at = AppTest.from_file(str(ROOT / "pages/flights_hotels.py"), default_timeout=30)
+    at.run()
+    assert not at.exception
+    assert any("You chose no flights" in str(i.value) for i in at.info)

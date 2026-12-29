@@ -60,7 +60,7 @@ Browser -> Streamlit frontend -> FastAPI backend -> PostgreSQL (data)
 | `workers/worker.py` | ARQ worker that runs planning jobs |
 
 ### `services/` in short
-- `flights/`, `hotels/`: provider interface (`base.py`), SerpApi implementation, `demo.py` for sample mode, `airports.py` for the India airport list.
+- `flights/`, `hotels/`: provider interface (`base.py`), SerpApi implementation, `demo.py` for sample mode. `flights/airports.py` holds the city-to-airport table and `NEARBY`, a curated list of places without an airport (Manali -> Kullu Manali Airport). The flight provider adds a plain-words note about which airports it searched.
 - `weather/`: Open-Meteo. `currency/`: Frankfurter and ExchangeRate-API. `discovery/`: places (OpenStreetMap, SerpApi maps).
 - `websearch/`: DuckDuckGo and Tavily. `images`-style lookups: `research.py`, `destinations.py`.
 - `buses.py`: resolves city names with AbhiBus's public city search and builds the results link; shows no fares.
@@ -148,6 +148,8 @@ There is no booking or search for trains. A Trains pill on the landing page and 
 
 | I want to... | Edit |
 |---|---|
+| Fix a wrong airport for a place | `backend/app/services/flights/airports.py` (`NEARBY` or `AIRPORTS`) |
+| Change the "No flight" behaviour | `backend/app/agents/langgraph/nodes.py` (`flights`) and `frontend/components/quick_plan.py` |
 | Change a colour | `frontend/static/css/tokens.css` (Sky) or `india.css` (Indian) |
 | Change a button style | `frontend/static/css/polish.css` |
 | Change the home page | `frontend/pages/landing.py` |

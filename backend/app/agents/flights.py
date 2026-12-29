@@ -52,6 +52,7 @@ async def run_flight_agent(provider: FlightProvider, request: TravelRequest) -> 
             booking_links=links, notes=notes,
             trip_type="round_trip" if query.return_date else "one_way", travel_class=query.travel_class,
             travellers=query.adults + query.children, depart_date=query.depart_date, return_date=query.return_date,
+            airport_notes=result.notes,
         )
         return ok(AGENT, report, warnings=[result.disclaimer] if result.disclaimer else [])
 

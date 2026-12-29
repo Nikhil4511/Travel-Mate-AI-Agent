@@ -27,11 +27,14 @@ _CABINS = (
 
 
 _ONE_WAY = re.compile(r"one[\s-]*way|single\s+journey|flight type:\s*one way", re.I)
+_NO_FLIGHTS = re.compile(r"flights?:\s*not needed|\bno\s+flights?\b|\bwithout\s+(?:a\s+)?flights?\b", re.I)
 _PRICES_IN = re.compile(r"(?i:show prices in) ([A-Z]{3})\b")
 
 
 def trip_type_from_text(text: str) -> str:
-    """"one way" when the traveller asked for it (or our own "Flight type: one way." line); otherwise round trip."""
+    """"no_flights" if flights are not wanted, "one_way" if asked for (also our own line), else "round_trip"."""
+    if _NO_FLIGHTS.search(text):
+        return "no_flights"
     return "one_way" if _ONE_WAY.search(text) else "round_trip"
 
 

@@ -156,6 +156,7 @@ def flight_summary(plan: Plan, rows: list[FlightRow] | None = None) -> dict[str,
         "cabin": CABIN_LABELS.get(str(report.get("travel_class")), ""),
         "trip": trip or "", "travellers": (f"{people} traveller{'s' if people != 1 else ''}" if people else ""),
         "dates": dates,
+        "airport_note": " ".join(str(n) for n in (report.get("airport_notes") or [])),
         "scope": (f"Prices are for the whole {trip.lower()} search" + (f" for {people} traveller"
                   f"{'s' if people != 1 else ''}" if people else "") + ", as quoted by the flight provider. "
                   "The final fare is confirmed when you book.") if trip else

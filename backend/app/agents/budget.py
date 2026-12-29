@@ -63,7 +63,8 @@ async def run_budget_agent(
 
         flight_amount = hotel_amount = None            # converted once; reused for the savings comparison
         if flight is None:
-            notes.append("No flight selected: transportation cost is not included.")
+            notes.append("You chose no flights, so flight costs are not included." if request.trip_type == "no_flights"
+                         else "No flight selected: transportation cost is not included.")
         elif (flight_amount := await to_target(flight.price, flight.currency, "flight")) is not None:
             lines.append(BudgetLine(category="flights", label=f"{flight.airline} {flight.flight_number}",
                                     amount=flight_amount,

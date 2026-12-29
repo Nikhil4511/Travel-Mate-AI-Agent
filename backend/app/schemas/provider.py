@@ -65,6 +65,7 @@ class ProviderResult(BaseModel, Generic[T]):  # noqa: UP046  pydantic generic mo
     fetched_at: datetime = Field(default_factory=_now)
     error: str | None = None
     disclaimer: str | None = None
+    notes: list[str] = Field(default_factory=list)   # plain-words facts about how the search was made (airports used)
     attribution: str | None = None      # data licence credit the UI must show (OpenStreetMap, Open-Meteo)
 
     @model_validator(mode="after")
