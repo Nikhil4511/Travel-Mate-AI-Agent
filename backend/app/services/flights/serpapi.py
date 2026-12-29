@@ -21,6 +21,7 @@ from app.schemas.travel import FlightOption, FlightQuery
 from app.services.cache import JsonCache
 from app.services.external import ExternalApiClient
 from app.services.flights.airports import airport_options, nearest_airports, resolve_airport
+from app.services.flights.gazetteer import lookup as known_place
 from app.services.geocoding.base import Geocoder
 from app.services.serpapi import SEARCH_URL, check_payload, money
 
@@ -113,6 +114,15 @@ class SerpApiFlightProvider:
         known = resolve_airport(place)
         if known is not None:
             return [known], None
+        spot = known_place(place)
+        if spot is not None:                                  # a well-known destination: no geocoder, so no mix-up
+            near = nearest_airports(spot[0], spot[1])
+            if near:
+                name = place.split(",")[0].strip().title()
+                listed = "; ".join(f"{n} ({c}), about {km} km" for c, n, km in near)
+                lead = (f"{name} ({spot[2]}) has an airport close by." if near[0][2] <= 30
+                        else f"{name} ({spot[2]}) has no airport of its own.")
+                return [c for c, _, _ in near], f"{lead} Nearest airports, in a straight line: {listed}."
         if self._geocoder is None:
             return [], None
         try:

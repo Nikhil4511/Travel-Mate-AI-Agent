@@ -19,7 +19,7 @@ Planning a trip means juggling flights, hotels, weather, places and money in a d
 
 ### Travel options
 - **Flights:** round trip or one way, cabin class, travellers, take-off and landing airports (SerpApi / Google Flights).
-- **Flights, with the reason shown:** places with no airport of their own (Manali, Shimla, Munnar and about 20 more) use a curated nearest-airport list (Manali: Kullu Manali Airport at Bhuntar). The flight card says which airports were searched and why. A place that is not listed is matched by a geocoder, and the note shows what it was matched to, so a wrong match is visible.
+- **Flights, with the reason shown:** places with no airport of their own (Manali, Shimla, Munnar and about 20 more) use a curated nearest-airport list (Manali: Kullu Manali Airport at Bhuntar). The flight card says which airports were searched and why. About 150 well-known destinations across north, south, east, west and north-east India (Leh, Jaipur, Goa, Munnar, Puri, Kaziranga and more) are looked up in an offline list, so no geocoder can mix them up, and the card shows the three nearest airports with the straight-line km. A place that is not listed is matched by a geocoder, and the note shows what it was matched to, so a wrong match is visible.
 - **No flight option:** choose "No flight" when you travel by road, train or bus. Nothing is searched, no flight cost is invented, and the Trains and Buses tabs are there for the journey.
 - **Hotels:** stays for your dates from a provider, with the price shown only when it is real.
 - **Trains:** there is no train search or booking. A **Trains** pill on the landing page and a **Trains tab** on Flights & hotels open the **IRCTC website** directly in a new tab.
@@ -28,6 +28,7 @@ Planning a trip means juggling flights, hotels, weather, places and money in a d
 - **Budget:** INR by default, plus neighbouring-country currencies, USD and EUR; shows how many travellers the budget covers.
 
 ### Your trips
+- **Destination photo** at the top of the itinerary page (fetched in the background, it never delays the plan).
 - **Itinerary, map and budget pages**, a dashboard, and **saved trips** you can open, duplicate, delete or export as **PDF**.
 - **Destination explorer:** photos, highlights and "read more" links related to your trip only.
 - **Community tips:** real experiences posted by users, plus tips found on the web for a destination.

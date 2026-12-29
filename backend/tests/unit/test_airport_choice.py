@@ -67,3 +67,16 @@ async def test_geocoded_places_show_what_they_were_matched_to() -> None:
     result = await provider.search(_query("Zzyzx Falls"))
     note = " ".join(result.notes)
     assert "Manali, Chennai, Tamil Nadu" in note and "MAA" in note and "enter an airport code" in note
+
+
+async def test_a_listed_destination_is_never_sent_to_the_geocoder_and_shows_distances() -> None:
+    class NoGeocoder:
+        async def geocode(self, name: str) -> GeoLocation:
+            raise AssertionError("the geocoder must not be asked about a listed destination")
+
+    client = Client(PAYLOAD)
+    provider = SerpApiFlightProvider(client, MemoryCache(), KEY, geocoder=NoGeocoder())  # type: ignore[arg-type]
+    result = await provider.search(_query("Pachmarhi"))
+    assert client.calls[0]["arrival_id"] == "BHO"
+    note = " ".join(result.notes)
+    assert "Pachmarhi (Madhya Pradesh) has no airport of its own" in note and "(BHO), about" in note and "km" in note

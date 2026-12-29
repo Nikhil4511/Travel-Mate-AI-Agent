@@ -204,3 +204,15 @@ def test_no_flights_trip_points_to_trains_and_buses(monkeypatch: pytest.MonkeyPa
     at.run()
     assert not at.exception
     assert any("You chose no flights" in str(i.value) for i in at.info)
+
+
+def test_itinerary_page_shows_a_destination_photo_banner(monkeypatch: pytest.MonkeyPatch) -> None:
+    from components import pictures
+
+    seen: list[tuple[str, str]] = []
+    monkeypatch.setattr(pictures, "hero", lambda name, kicker: seen.append((name, kicker)))
+    at = AppTest.from_file(str(ROOT / "pages/itinerary.py"), default_timeout=30)
+    at.session_state["tm_preview"] = True
+    at.run()
+    assert not at.exception
+    assert seen and seen[0][1] == "Your plan" and seen[0][0]

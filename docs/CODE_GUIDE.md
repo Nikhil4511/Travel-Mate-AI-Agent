@@ -60,7 +60,7 @@ Browser -> Streamlit frontend -> FastAPI backend -> PostgreSQL (data)
 | `workers/worker.py` | ARQ worker that runs planning jobs |
 
 ### `services/` in short
-- `flights/`, `hotels/`: provider interface (`base.py`), SerpApi implementation, `demo.py` for sample mode. `flights/airports.py` holds the city-to-airport table and `NEARBY`, a curated list of places without an airport (Manali -> Kullu Manali Airport). The flight provider adds a plain-words note about which airports it searched.
+- `flights/`, `hotels/`: provider interface (`base.py`), SerpApi implementation, `demo.py` for sample mode. `flights/airports.py` holds the city-to-airport table and `NEARBY`, a curated list of places without an airport (Manali -> Kullu Manali Airport). `flights/gazetteer.py` has offline coordinates of ~150 well-known destinations, used to compute the nearest airports and km. The flight provider adds a plain-words note about which airports it searched.
 - `weather/`: Open-Meteo. `currency/`: Frankfurter and ExchangeRate-API. `discovery/`: places (OpenStreetMap, SerpApi maps).
 - `websearch/`: DuckDuckGo and Tavily. `images`-style lookups: `research.py`, `destinations.py`.
 - `buses.py`: resolves city names with AbhiBus's public city search and builds the results link; shows no fares.

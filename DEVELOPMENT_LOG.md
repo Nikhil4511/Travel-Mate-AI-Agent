@@ -761,3 +761,9 @@ Phase 3 is finished in the sandbox and waits for the owner's review/commit appro
 - **Flight prices:** the cheapest option is chosen, so "high" prices came from the wrong route. Whether SerpApi's price for several travellers is per person or the total is STILL NOT CONFIRMED (the docs I found do not say); run `scripts/flight_price_probe.py` with your key.
 - New docs: `docs/DATA_AND_LOGIN.md`, `docs/AWS_DEPLOY.md` (AWS NOT RUN).
 - Tests: backend `test_airport_choice.py`, `test_no_flights.py`; frontend 2 new. Backend: 907 passed in the full run before the one fix below (the buses route had to be listed as public in `tests/security/test_authorization.py`), then the security folder 28 passed; frontend 143 passed; ruff and mypy clean.
+
+### Phase 37b: more destinations and the photo banner
+
+- `flights/gazetteer.py`: offline coordinates of about 150 well-known Indian destinations in all regions. Order now: curated `NEARBY` (road km) -> main-city table -> gazetteer (nearest 3 airports, straight-line km) -> geocoder (its matched name is shown). Straight-line nearest is not always the practical airport (Darjeeling: Pakyong is closer than Bagdogra), which is why `NEARBY` stays first.
+- The coordinates were written from general knowledge, rounded to about 1 km. They are checked only for being inside India and having an airport within 400 km, NOT against a map. Report any wrong entry.
+- Itinerary page now shows the destination photo banner. The photo source (Wikipedia / DuckDuckGo through the backend) is unreachable from the build sandbox, so real photos are NOT RUN here; the page is tested with the banner call mocked.
