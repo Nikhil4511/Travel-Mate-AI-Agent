@@ -6,8 +6,8 @@ from datetime import date, timedelta
 
 import streamlit as st
 
+from components import buses, quick_plan, shell, trains, ui
 from components import ideas as ideas_ui
-from components import quick_plan, shell, trains, ui
 from services.session import Session
 from utils.i18n import t
 from utils.templates import macro
@@ -21,7 +21,7 @@ ui.html(macro("scene_hero", t("Discover India, one trip at a time"),
 if st.button(t("New here? See how to plan a trip"), key="land_guide"):
     session.go("pages/guide.py")
     st.rerun()
-MODES = ["Whole trip", "Flights", "Stays", "Trains", "Places"]
+MODES = ["Whole trip", "Flights", "Stays", "Trains", "Buses", "Places"]
 
 go = False
 with st.container(key="sk_search"):
@@ -29,6 +29,8 @@ with st.container(key="sk_search"):
                     format_func=t, label_visibility="collapsed") or "Whole trip"
     if mode == "Trains":
         trains.panel()
+    elif mode == "Buses":
+        buses.panel(key="land_bus")
     else:
         if mode != "Whole trip":
             st.caption(t("Flights, stays and places are planned together with your whole trip."))

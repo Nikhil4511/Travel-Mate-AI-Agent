@@ -745,3 +745,10 @@ Phase 3 is finished in the sandbox and waits for the owner's review/commit appro
 - NOT RUN: CI, e2e flows, real photos (no internet in the sandbox), real IRCTC click, dark mode of every page, Sky theme at every width.
 - Fix: destination page crashed in Highlights (a variable named `pictures` hid the pictures module, and `card_photos` returns a tuple). Highlight photos now load in the background like the home cards; regression test added.
 - Trip idea cards keep the same height in a row so the Read more / Build a trip buttons line up.
+
+## Phase 36: Buses
+
+- Researched: there is no free official bus fare/availability API for India. redBus and AbhiBus partner APIs are for approved businesses; scraper services are paid and break site terms. AbhiBus does publish a keyless, read-only interface for agents (`https://www.abhibus.com/agents.md`): a city search and a results URL format.
+- Built on that: `backend/app/services/buses.py` (city search + results link, cached, never invents a link), `GET /buses/links`, `frontend/components/buses.py`, a Buses pill on the landing page and a Buses tab on Flights & hotels (links: AbhiBus, redBus, web search). No bus price, time or seat is shown.
+- Tests: 7 backend (fake client) and 3 frontend (AppTest). Backend unit 659 passed, frontend 141 passed, ruff and mypy clean.
+- NOT RUN: any real request to abhibus.com (blocked in the build sandbox), so the city-search response and the link opening the right page are unverified. Live fares/seats are not built: `scripts/abhibus_probe.py` prints the real response format when run on a normal computer.

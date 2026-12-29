@@ -14,7 +14,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from redis.asyncio import Redis
 
 from app import __version__
-from app.api.routes import admin, assistant, auth, destinations, experiences, health, india, payments, runs, trips
+from app.api.routes import (
+    admin,
+    assistant,
+    auth,
+    buses,
+    destinations,
+    experiences,
+    health,
+    india,
+    payments,
+    runs,
+    trips,
+)
 from app.core.config import Settings, get_settings
 from app.core.error_handlers import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
@@ -25,6 +37,7 @@ from app.middleware.body_limit import BodySizeLimitMiddleware
 from app.middleware.request_context import RequestContextMiddleware, SecurityHeadersMiddleware
 from app.observability import configure_tracing, get_tracing
 from app.services.auth import AuthService
+from app.services.buses import BusLinkFinder
 from app.services.cache import RedisCache
 from app.services.destinations import destination_cards
 from app.services.email import LogOnlyEmailSender
@@ -91,6 +104,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                                          max_retries=0, min_interval_seconds=1.1)]
         app.state.geocoder = ChainedGeocoder([OpenMeteoGeocoder(geo_clients[0], geo_cache),
                                               NominatimGeocoder(geo_clients[1], geo_cache)])
+        app.state.bus_links = BusLinkFinder(ExternalApiClient("abhibus", user_agent=settings.nominatim_user_agent,
+                                                              timeout_seconds=8, max_retries=1), geo_cache)
         logger.info("app_started", environment=settings.environment, version=__version__)
         prewarm = asyncio.create_task(_prewarm_ideas(app)) if settings.environment != "test" else None
         try:
@@ -143,6 +158,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(experiences.router)
     app.include_router(payments.router)
     app.include_router(india.router)
+    app.include_router(buses.router)
     app.include_router(assistant.router)
     app.include_router(destinations.router)
     return app

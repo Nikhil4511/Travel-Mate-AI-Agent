@@ -91,9 +91,9 @@ def test_trains_is_an_option_on_flights_and_hotels() -> None:
     at.session_state["tm_preview"] = True
     at.run()
     assert not at.exception
-    assert [tab.label for tab in at.tabs] == ["Flights", "Hotels", "Trains"]
+    assert [tab.label for tab in at.tabs] == ["Flights", "Hotels", "Trains", "Buses"]
     links = [b.proto.url for b in at.get("link_button")]
-    assert links and all(u.startswith("https://www.irctc.co.in/") for u in links)
+    assert any(u.startswith("https://www.irctc.co.in/") for u in links)
 
 
 def test_trains_pill_on_home_page_links_to_irctc(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -137,3 +137,42 @@ def test_destination_page_with_highlight_pictures_does_not_crash(monkeypatch: py
     assert not at.exception
     assert any("Fort Aguada" in m.value for m in at.markdown)
     assert [b.key for b in at.button if b.key == "dest_back"] == ["dest_back"]
+
+
+def test_buses_tab_on_flights_and_hotels_links_to_booking_sites(monkeypatch: pytest.MonkeyPatch) -> None:
+    from components import buses
+
+    url = "https://www.abhibus.com/bus_search/A/1/B/2/01-01-2099/O"
+    monkeypatch.setattr(buses, "lookup", lambda o, d, day: (url, ""))
+    at = AppTest.from_file(str(ROOT / "pages/flights_hotels.py"), default_timeout=30)
+    at.session_state["tm_preview"] = True
+    at.run()
+    assert not at.exception
+    links = [b.proto.url for b in at.get("link_button")]
+    assert url in links
+    assert "https://www.redbus.in/" in links
+    assert any(u.startswith("https://www.google.com/search?q=bus+from+") for u in links)
+
+
+def test_buses_pill_on_home_page_asks_for_the_route_then_links(monkeypatch: pytest.MonkeyPatch) -> None:
+    from components import buses
+
+    monkeypatch.setattr(buses, "lookup", lambda o, d, day: (None, "We could not match both places on AbhiBus."))
+    at = AppTest.from_file(str(ROOT / "pages/landing.py"), default_timeout=30)
+    at.session_state["land_mode"] = "Buses"
+    at.run()
+    assert not at.exception
+    assert not at.get("link_button")          # nothing to link until a route is entered
+    at.text_input(key="land_bus_from").set_value("Kanpur")
+    at.text_input(key="land_bus_to").set_value("Goa")
+    next(b for b in at.button if b.label == "Find buses").click().run()
+    assert not at.exception
+    links = [b.proto.url for b in at.get("link_button")]
+    assert links[0] == "https://www.abhibus.com/"          # lookup failed: the AbhiBus home page, not a made-up link
+    assert links[1] == "https://www.redbus.in/"
+    assert "We could not match both places on AbhiBus." in " ".join(str(c.value) for c in at.caption)
+
+
+def test_bus_fares_are_never_invented() -> None:
+    source = (ROOT / "components" / "buses.py").read_text(encoding="utf-8")
+    assert "₹" not in source and "price" not in source.lower().replace("prices", "")

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 import streamlit as st
 
-from components import ui
+from components import buses, ui
 from components.plan_page import load_plan
 from components.trains import IRCTC_URL, TRAIN_NOTE
 from services import plan as P
@@ -17,7 +19,7 @@ if plan is None:
     st.stop()
 
 ui.page_title("Flights and hotels", "Options the planner compared.")
-tab_f, tab_h, tab_t = st.tabs([t("Flights"), t("Hotels"), t("Trains")])
+tab_f, tab_h, tab_t, tab_b = st.tabs([t("Flights"), t("Hotels"), t("Trains"), t("Buses")])
 with tab_f:
     flights = P.flight_rows(plan)
     if not flights:
@@ -58,6 +60,19 @@ with tab_t:
         right.metric(t("To"), place)
     st.link_button(t("Check seats on IRCTC"), IRCTC_URL, type="primary")
     st.caption(t("Opens the IRCTC website in a new tab. TravelMate does not book trains."))
+with tab_b:
+    request = plan.get("request") or {}
+    origin, place = str(request.get("origin") or "").strip(), str(request.get("destination") or "").strip()
+    if origin and place:
+        ui.section_title(t("Buses between {origin} and {destination}", origin=origin, destination=place))
+        raw = str(request.get("start_date") or "")[:10]
+        try:
+            day = max(date.fromisoformat(raw), date.today())
+        except ValueError:
+            day = date.today()
+        buses.links(origin, place, day, key="plan_bus")
+    else:
+        buses.panel(key="plan_bus_form")
 for w in plan.get("warnings", []):
     if "booking" in w.lower() or "rating" in w.lower():
         st.caption(md_escape(str(w)))

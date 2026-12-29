@@ -207,6 +207,15 @@ class IndiaCheck(BaseModel):
     suggestions: list[Suggestion] = []
 
 
+class BusLinks(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    abhibus_url: str | None = None
+    origin: str = ""
+    destination: str = ""
+    message: str = ""
+
+
 class AssistantReply(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -432,6 +441,10 @@ class ApiClient:
     def india_check(self, destination: str, origin: str = "") -> IndiaCheck:
         return self._parse(IndiaCheck, self._request("GET", "/india/check",
                                                      params={"destination": destination, "origin": origin}))
+
+    def bus_links(self, origin: str, destination: str, day: str) -> BusLinks:
+        return self._parse(BusLinks, self._request("GET", "/buses/links",
+                                                   params={"origin": origin, "destination": destination, "day": day}))
 
     def destinations(self) -> list[Destination]:
         return self._rows(Destination, self._request("GET", "/destinations", timeout=CHAT_TIMEOUT))
