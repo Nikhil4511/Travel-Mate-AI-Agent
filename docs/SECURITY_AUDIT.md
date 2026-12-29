@@ -30,6 +30,7 @@ HTTP clients do not follow redirects; containers run as non-root, Postgres/Redis
 - Secret scan of tracked files and git history: no keys found.
 
 ## Accepted / residual risks
+- **Pillow 13.0.0 (CVE-2026-137940).** The advisory has no fixed release available yet. Ignored in CI until a patched release is published; re-run pip-audit and remove the exception when upgrading.
 - **filelock 3.32.7** (13 advisories, fixed only in 4.x). `litellm 1.108.2` requires `filelock<4`, so upgrading breaks the
   dependency set. The advisories concern SQLite read/write lock races and soft-lock markers; this app never uses those lock
   types (filelock is used only by model-cost/tokenizer caches inside the container). Re-check when litellm allows 4.x.
