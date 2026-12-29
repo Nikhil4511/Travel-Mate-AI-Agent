@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from components import ui
+from components import pictures, ui
 from components.plan_page import load_plan
 from components.trip_map import render_trip_map
 from services import plan as P
@@ -15,6 +15,9 @@ plan = load_plan()
 if plan is None:
     st.stop()
 
+destination = str((plan.get("request") or {}).get("destination") or "").strip()
+if destination:
+    pictures.hero(destination, "Your plan")        # the photo fades in once fetched; the page never waits for it
 ui.page_title("Itinerary", "Your day-by-day plan.")
 days = P.itinerary_days(plan)
 if not days:
